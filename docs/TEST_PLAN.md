@@ -7,17 +7,17 @@ Update the **Status** column in the PR that adds or finishes a test.
 
 ## How to run the checks
 
-Run these from the repo root (Node 20.19+; CI uses Node 22). CI ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml), job `check`) runs the first four on every pull request and every push to `main`, and `main` can't be merged into while it fails.
+Run these from the repo root (Node 20.19+; the proposed CI workflow uses Node 22). The full workflow is in [PR #38](https://github.com/mpho09/Queueless/pull/38) and is not yet merged into the upstream `main` branch. Until it is merged, `main` only checks merge-conflict markers and JSON validity.
 
 | Command | What it does | In CI |
 |---|---|---|
-| `npm run lint` | ESLint on `client/`, `server/` and `api/` ([`eslint.config.mjs`](../eslint.config.mjs)) | ✅ |
-| `npm run typecheck` | TypeScript checks the JavaScript (`tsc --noEmit`, [`tsconfig.json`](../tsconfig.json)): all of `client/src`, `server/src` and `api/` | ✅ |
-| `npm test` | Client tests (Jest + Testing Library), then server tests (`node --test` + mocked Supabase) | ✅ |
-| `npm run build` | Vite build of the client into `client/dist` | ✅ |
+| `npm run lint` | ESLint on `client/`, `server/` and `api/` ([`eslint.config.mjs`](../eslint.config.mjs)) | PR #38 — pending merge |
+| `npm run typecheck` | TypeScript checks the JavaScript (`tsc --noEmit`, [`tsconfig.json`](../tsconfig.json)): all of `client/src`, `server/src` and `api/` | PR #38 — pending merge |
+| `npm test` | Client tests (Jest + Testing Library), then server tests (`node --test` + mocked Supabase) | PR #38 — pending merge |
+| `npm run build` | Vite build of the client into `client/dist` | PR #38 — pending merge |
 | `npm run db:test` | Database tests (pgTAP, `supabase/tests/`) against the hosted Supabase. Tech Lead only | — (see gaps) |
 
-Last full run (8 Dec 2026): lint 0 errors, typecheck 0 errors, **294 client + 67 server tests pass**, build OK.
+Recorded validation on the CI work branch (8 Dec 2026): lint 0 errors, typecheck 0 errors, **294 client + 67 server tests pass**, build OK. Re-run and retain the GitHub Actions result after PR #38 is merged.
 
 ## §13 tests
 
@@ -69,5 +69,5 @@ These are known gaps, not hidden failures.
 
 - **Lint warnings (8).** Three newer React rules are *warnings* so existing code passes: `react-hooks/purity` (`Date.now()` during render in `Basket.jsx`, `Home.jsx`), `react-hooks/set-state-in-effect` (`SearchResults.jsx`, `Savings.jsx`) and `react-hooks/refs` (`Savings.jsx`). Each owner can fix their file, then the rule goes back to *error* in `eslint.config.mjs`. There are also two fast-refresh warnings (`QueueBadge.jsx`, `AuthLayout.jsx`).
 - **Typecheck is lenient.** It covers every source file, but `strict` is off and some JSDoc types use `any`. Test files (`__tests__/`, `server/tests/`) are not type-checked because their mocks aren't typed; they are still run by `npm test`.
-- **Lock file not yet regenerated.** CI installs with `npm install` until `package-lock.json` is updated with the new lint/typecheck packages; then it goes back to `npm ci` for reproducible installs.
+- **Lockfile check before merge.** Confirm `package-lock.json` contains the lint/typecheck dependencies and that `npm ci` succeeds from a clean checkout before merging PR #38.
 - **Database tests are not in CI.** They need Docker (`supabase start`) or the hosted project's keys. Adding a second CI job with `supabase start` + `supabase test db` is a follow-up with Mpho.

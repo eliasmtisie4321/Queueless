@@ -10,9 +10,9 @@
 
 ---
 
-## 0. Decisions you must confirm before Phase 1
+## 0. Resolved decisions and architecture notes
 
-The PRD and the Stitch designs leave these open. This plan uses the **Proposed default** column. Change it here if you disagree. The coding assistant must follow this table.
+The PRD and initial designs left several gaps. The team resolved them during implementation. This table is the decision record for the current build; it is not a list of unapproved proposals.
 
 | # | Gap | Where | Proposed default used in this plan |
 |---|---|---|---|
@@ -21,14 +21,14 @@ The PRD and the Stitch designs leave these open. This plan uses the **Proposed d
 | D3 | `User.password_hash` conflicts with §12.3 ("passwords handled exclusively by Supabase Auth"). | PRD §10.1 | No password column. Use Supabase `auth.users` + a `profiles` table (role, display name, suburb, reward points). |
 | D4 | When a report counts as **"verified"** (needed for the +10 points notification) is not defined. | PRD §4.5 | A report is verified when **1 other shopper** submits the same queue level (or the same price ±R0.50) for the same store within **30 minutes**. Both reporters get +10 points. |
 | D5 | **Amber #B26A00 fails 4.5:1 contrast** as text on white (~4.2:1). | PRD §9.1, §12.1 | Keep `#B26A00` for icons and borders. Use **`#9A5B00`** (~5.4:1) for amber **text**. |
-| D6 | **Supabase has no South Africa region.** PRD §12.4 says data is stored in South Africa. | PRD §12.4 | Pick the closest available region in the Supabase dashboard and update the POPIA table to state the real region and that it is a cross-border transfer (POPIA s72). |
+| D6 | Supabase does not provide a South Africa region for this project. | PRD §12.4 and the Privacy Notice | The hosted Supabase project uses the EU (Stockholm, Sweden) region. Disclose the cross-border transfer under POPIA §72 in the Privacy Notice and PRD; do not describe the data as stored in South Africa. |
 | D7 | No design for **"Set new password"**. This is the page the reset email link opens. | A3 | Build it in the A3 style: two password fields + "Save new password". Mark it `TODO: design` in the PR. |
-| D8 | No **Privacy Notice** page content. | PRD §12.4 | Route `/privacy` with a TODO content block. You write the text. |
+| D8 | Privacy Notice content was missing from the initial design. | PRD §12.4 | Implemented a `/privacy` page and disclosed Supabase's EU (Stockholm, Sweden) data location and the cross-border transfer (#54). |
 | D9 | **Contributor level** names and thresholds are undefined. | S6 | Keep the grey `TODO: contributor level names and thresholds` box from Stitch. |
 | D10 | **Admin and Retailer dashboards** (Feature 7) and the **retailer catalog-sync email** have no screens. | PRD §4, §4.5 | **Deferred.** Retailer sign-ups are created and approved manually in Supabase. |
 | D11 | **Per-account lockout** (5 wrong passwords → 15 min) is not built into Supabase Auth. | PRD §5 | **Cut from scope (19 Nov 2026, mentor review).** Log-in uses Supabase's built-in `signInWithPassword` directly from the client, with Supabase Auth's own rate limiting. The `login_attempts` table from the schema migration stays unused. |
-| D12 | PRD says **Jest 29.7**. Vite projects normally use Vitest. | PRD §11.1 | Use **Jest 29.7** as the PRD says (with `babel-jest`), in both workspaces. |
-| D13 | Libraries the PRD doesn't name but the app needs. | — | Client: `react-router` v7 (routes), `@tanstack/react-query` v5 + persister (caching and offline), `lucide-react` (icons). Server: `resend` (email), `node-cron` (scheduled emails). Nothing else. |
+| D12 | Client and server need compatible test runners. | PRD §11.1 and workspace package files | Use Jest 29 for client/component tests, Node's built-in `node:test` runner for server tests, and pgTAP for database tests. |
+| D13 | Libraries and scheduling services required by the implemented app. | Workspace package files, `server/`, `vercel.json` | Client: `react-router` v7, `@tanstack/react-query` v5 and `lucide-react`. Server: Express 5 and the email integration. Scheduled price-drop checks are invoked by Vercel Cron; do not describe them as a `node-cron` process. |
 | D14 | PRD §11.1 says "Supabase JS client, no custom middleware", but the repo has an **Express API** (`server/`). | PRD §11.1, README | Keep both. The **client** reads data directly from Supabase (anon key + RLS). The **server** handles only what needs a secret or a schedule: account deletion, emails, scheduled jobs. Business rules that protect data (BR2, verification) live in the **database**, so they hold no matter which path writes. |
 | D15 | The application is deployed on Vercel, not as a single long-running Node service. | PRD §11.1, README, `vercel.json`, `api/index.js` | Deploy the Vite client as static output (`client/dist`) and expose Express through the Vercel serverless entry point at `api/index.js`; keep Supabase as the hosted database and auth provider. |
 | D16 | PRD says **PostgreSQL 16**; `supabase/config.toml` uses **17**. | PRD §11.1 | Use 17 (the Supabase default). Update the PRD. |

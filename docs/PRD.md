@@ -291,66 +291,88 @@ flowchart TD
 
 ### 11.1 Stack
 
-| Layer | Your choice (with version) | Why |
+| Layer | Implemented choice | Responsibility |
 | :--- | :--- | :--- |
-| **Frontend** | React (v19.0) managed via Vite builder configurations | Delivers rapid single-page application view transitions, well-suited for responsive mobile layouts. |
-| **Styling** | Tailwind CSS (v4.0) utility grids | Optimizes performance loops using modular class properties, cutting stylesheet bundle size footprints. |
-| **Backend / API Engine** | Supabase JS client integration layer | Connects interface pages straight to persistence matrices without complex custom structural middleware layers. |
-| **Database Instance** | PostgreSQL (v16) clustered tables | Guarantees absolute transactional integrity across product lookup index trees and relational user baskets. |
-| **Log-in Engine** | Supabase Auth internal JSON Web Tokens | Implements immediate session protection mechanisms using standard encoded encryption validations. |
-| **File Storage** | Supabase Storage Bucket framework models | Handles image storage tracking constraints across user catalog image assets smoothly. |
-| **Scheduled Sync Jobs** | Supabase Edge Functions coupled with pg_cron extensions | Automates periodic background worker sync operations to drop expired queue metrics linearly under BR4 criteria. |
-| **Hosting Platform** | Vercel Deployment Optimization architecture | Delivers minimized edge connection speeds within South Africa utilizing optimized local server caching layers. |
-| **Package Manager** | Node Package Manager execution framework `npm` (v10.2) | Standardizes frontend dependency installation loops through strict semantic resolution auditing tracking parameters. |
-| **Testing Suite** | Jest Unit Testing configuration packages (v29.7) | Facilitates isolated check routines confirming mathematical computation steps like threshold rate calculations. |
-| **Version Control** | Git codebase tracking deployed over public GitHub networks | Anchors collaborative development branches, organizing build tasks through predictable deploy steps. |
+| **Frontend** | React 19, Vite 8, JavaScript and Tailwind CSS v4 | Responsive single-page application and client-side navigation. |
+| **Backend / API** | Node.js and Express 5 | API routes for operations requiring server-side validation, privileged access or scheduled execution. |
+| **Database** | Supabase PostgreSQL 17 | Relational data, database functions, views, triggers and migrations. |
+| **Authentication** | Supabase Auth | Registration, email verification, sessions and password recovery. |
+| **Authorisation** | PostgreSQL Row Level Security (RLS) | Enforces record-level access for authenticated users and permitted roles. |
+| **File storage** | Supabase Storage | Managed object storage where application assets require it. |
+| **Scheduled jobs** | Vercel Cron calling a protected Express API route | Invokes the daily price-drop email check; the route requires `CRON_SECRET`. |
+| **Hosting** | Vercel + Supabase | Vercel serves the static Vite build and Express serverless API; Supabase hosts the database and Auth. |
+| **Package management** | npm workspaces | Installs and manages the root, client and server packages. |
+| **Testing** | Jest + Testing Library, Node `node:test`, pgTAP | Client/component, server and database tests respectively. |
+| **Version control** | Git and GitHub | Issues, branches, pull requests, reviews and CI. |
 
 ### 11.2 Third-party services
-* **Resend Email API**: Distributes transactional sign-up account activation tokens directly into user email targets. Accommodates up to 3,000 communications monthly on standard complimentary configurations.
+
+- **Resend:** transactional email delivery for application notifications and price-drop messages. Configure its API key and verified sender on the server only.
+- **Vercel Cron:** invokes the protected price-drop job according to the schedule in `vercel.json`.
+- **Supabase:** managed PostgreSQL, Auth and Row Level Security.
 
 ### 11.3 How the parts connect
-The shopper opens the application inside a standard mobile web browser. The single-page application interacts with Supabase backend nodes via secure asynchronous API HTTPS channels. Database reads access optimized views that evaluate decay computations (BR4 weight tracking) directly in the PostgreSQL layer, minimizing transaction loads on client web views. User state modification requests invoke strict Row-Level Security checks at the persistence firewall boundary before writing logs.
+
+The shopper opens the Vercel-hosted React single-page application in a browser. The client uses the Supabase public anon key for Auth and data operations permitted by Row Level Security. Requests that require privileged server-side access go to the Express API exposed through Vercel's `api/index.js` function. The service-role key is kept on the server and never shipped to the browser. PostgreSQL functions, triggers and views enforce report throttling, report verification, queue calculations and other data rules regardless of whether a write originates in the client or server.
 
 ### 11.4 Permissions (RLS)
 
-| Entity | Action (read / create / update / delete) | Who is allowed | Extra rule |
+| Entity | Action | Who is allowed | Extra rule |
 | :--- | :--- | :--- | :--- |
-| **User** | Read / Update | Account Owner Only | Table mappings limit retrieval parameters exactly matching user authorization tokens. |
-| **Product** | Read | Open Public Access (Guests & Shoppers) | Master definitions remain searchable globally across all layout views. |
-| **Listing** | Read | Open Public Access (Guests & Shoppers) | Pulls active price matrices within selected localized suburb sectors. |
-| **Listing** | Update | Verified Shoppers & Retailers | Data inputs undergo checking limits evaluating rate throttling indicators (BR2). |
-| **ReportLog** | Create | Authenticated Shoppers | Processing scripts check timestamp intervals to enforce lockout parameters (BR2). |
+| **Profiles** | Read / update | Account owner for their own profile | Role and owner checks are enforced by RLS. |
+| **Products, stores, suburbs, listings** | Read | Public catalogue access where the policy permits | Data is filtered by the selected suburb and application query. |
+| **Baskets and basket items** | Read / create / update / delete | Basket owner | Guest baskets are local until merged into an authenticated account. |
+| **Report logs** | Create | Verified Shopper accounts | Database triggers enforce BR2 throttling, input validation and D4 verification. |
+| **Savings and notifications** | Read | Account owner | Server/database routines create trusted records; users cannot read another account's records. |
+| **Privileged operations** | Server-side only | Service role / scheduled route | Service-role credentials are never exposed to the browser. |
+
+The migrations in `supabase/migrations/` and the pgTAP suites in `supabase/tests/` are the source of truth for the exact policies.
 
 ### 11.5 Environment variables and secrets
 
-| Name | What it is | Where to get it | Public or secret? |
-| :--- | :--- | :--- | :--- |
-| `VITE_SUPABASE_URL` | Cloud routing link target routing data straight to backend services. | Located inside central management system developer configuration dashboards. | Public. Safely embedded inside client-side production compilation outputs. |
-| `VITE_SUPABASE_ANON_KEY` | Public authorization credential key tracking simple base schema lookups. | Located inside central management system developer configuration dashboards. | Public. Secure because granular read/write validations map directly to target RLS settings. |
-| `RESEND_API_SECRET_KEY` | Secret programmatic authorization token driving automated email dispatches. | Distributed exclusively via service provider user profile administration panels. | Secret. Contained strictly inside safe server container tasks; blocked from hitting open git history repositories. |
+| Name | Purpose | Exposure |
+| :--- | :--- | :--- |
+| `VITE_SUPABASE_URL` | Supabase endpoint used by the browser | Public |
+| `VITE_SUPABASE_ANON_KEY` | Browser key; access is constrained by RLS | Public |
+| `SUPABASE_URL` | Supabase endpoint used by Express | Server only |
+| `SUPABASE_SERVICE_ROLE_KEY` | Privileged database operations | Secret; server only |
+| `RESEND_API_KEY` | Transactional email delivery | Secret; server only |
+| `EMAIL_FROM` | Verified sender identity | Server configuration |
+| `CRON_SECRET` | Authorises Vercel Cron requests to the scheduled job | Secret; server only |
+| `APP_URL` | Base URL used in email links | Server configuration |
+
+Values are configured in local `.env` files and Vercel environment settings. Never commit secrets or include them in screenshots or public documentation.
 
 ### 11.6 Folder structure
+
 ```text
-queueless-app/
-├── src/
-│   ├── components/      # Reusable UI parts (GlobalHeader, ProductCard, OfflineBanner).
-│   ├── pages/           # Functional routing screens (Home, Results, Details, Basket).
-│   ├── utils/           # Computes math functions handling time-weighted queue decays (BR4).
-│   └── supabase/        # Persistent data schema migrations and structural RLS scripts.
-├── public/              # Global framework entry optimization configs and site metadata items.
-├── docs/                # System documentation specs.
-│   └── PRD.md
-├── MASTER.md            # Actionable instructions list detailing step-by-step build pathways.
-└── package.json         # Master package module mapping registers.
+Queueless/
+├── client/                 # React + Vite application
+├── server/                 # Express API, routes, jobs and server tests
+├── api/                    # Vercel serverless entry point
+├── supabase/
+│   ├── migrations/         # Versioned database schema and business rules
+│   ├── tests/              # pgTAP database tests
+│   └── seed.sql            # Development/test data
+├── docs/
+│   ├── PRD.md
+│   ├── IMPLEMENTATION_PLAN.md
+│   ├── BUILD.md
+│   ├── TEAM_PROJECT.md
+│   └── TEST_PLAN.md
+├── .github/workflows/      # GitHub Actions
+├── vercel.json             # Vercel build, rewrites and Cron schedule
+└── package.json            # npm workspaces and shared scripts
 ```
 
 ### 11.7 Testing plan
 
+- **Client:** Jest and Testing Library for components, utilities and user flows.
+- **Server:** Node's built-in `node:test` runner for routes, middleware, email helpers and scheduled-job behaviour.
+- **Database:** pgTAP tests for RLS, report rules, search, queue calculations, savings and account-related database functions.
+- **Manual release checks:** production journeys, email verification, offline behaviour, responsive layout, accessibility and performance.
 
-## Manual Operational Checklists: Acceptance test markers (e.g. T-US1-1, T-US3-1) execute via standard step-by-step client interface walk-throughs across physical targets during verification checks.
-
-## Automated Unit Suites: Jest routines run computational checks directly across text parsing, constraint rate limit blocks, and decay functions to assert data model stability under high-load variations.
-
+The detailed test IDs, owners, status and manual release checklist are maintained in [`docs/TEST_PLAN.md`](TEST_PLAN.md).
 
 ## 12. Quality, errors, security and privacy
 
@@ -383,12 +405,12 @@ queueless-app/
 * Access controls governing data structural mutation writes are managed on the database layer through strict Row-Level Security (RLS) rules assessing authentication token scopes before processing transactions.
 
 ### 12.4 Privacy and POPIA
-Queueless processes and stores user data tokens in accordance with South Africa's **Protection of Personal Information Act (POPIA)** specifications.
+Queueless processes personal information in accordance with South Africa's **Protection of Personal Information Act (POPIA)**. The hosted Supabase project is configured in the EU (Stockholm, Sweden), not South Africa. This is a cross-border transfer and must be disclosed to users in the Privacy Notice and handled in accordance with POPIA §72.
 
 | Personal information | Why you need it | Who can see it | Where it is stored (service and country) | How long you keep it | How the user deletes it |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Email Address** | To handle unique profile authentication mappings and distribute validation credentials. | Account Holder and System Admins only. | Supabase Cluster (South Africa data center region). | Maintained continuously throughout active profile lifecycle paths. | Handled via account profile cancellation dashboards inside S6 Settings. |
-| **User Suburb Preference** | To optimize hyper-local home page content display parameters. | Account Holder and System Admins only. | Supabase Cluster (South Africa data center region). | Maintained continuously throughout active profile lifecycle paths. | Can be updated or cleared inside the S1 profile selection panel tray. |
+| **Email Address** | To handle unique profile authentication mappings and distribute validation credentials. | Account Holder and authorised system administrators only. | Supabase EU region (Stockholm, Sweden); cross-border processing must be disclosed under POPIA §72. | Maintained continuously throughout active profile lifecycle paths. | Handled via account profile cancellation dashboards inside S6 Settings. |
+| **User Suburb Preference** | To optimize hyper-local home page content display parameters. | Account Holder and authorised system administrators only. | Supabase EU region (Stockholm, Sweden); cross-border processing must be disclosed under POPIA §72. | Maintained continuously throughout active profile lifecycle paths. | Can be updated or cleared inside the S1 profile selection panel tray. |
 
 * **Consent Entry Mechanism**: Registration workflows embed a mandatory confirmation checkbox element (empty by default) next to explicit instructions stating: `"I agree to the Privacy Notice"`, containing a direct hyperlink to the notice document.
 * **Privacy Notice Visibility**: Accessible consistently through global application settings and platform footer frames, outlining explicit storage parameters, system purposes, and user right-to-deletion procedures.

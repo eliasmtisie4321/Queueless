@@ -16,6 +16,9 @@
 | Team Loom      | 🚧 Being recorded on the live link (link added here before the Final) |
 | PRD            | [docs/PRD.md](docs/PRD.md)                               |
 | Designs        | [docs/designs/](docs/designs/) (exported screens: `screen.png` + `code.html`) |
+| Team Project | [docs/TEAM_PROJECT.md](docs/TEAM_PROJECT.md) |
+| Build Report | [docs/BUILD.md](docs/BUILD.md) |
+| QA Test Plan | [docs/TEST_PLAN.md](docs/TEST_PLAN.md) |
 | Implementation | [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) |
 
 ## 📋 Project Documentation
@@ -23,7 +26,10 @@
 We use the Product Requirements Document (PRD) as our single source of truth for features, business logic and database schemas. Make sure the PRD is updated and approved before editing any core code.
 
 - **[Product Requirements Document (PRD)](docs/PRD.md)**: core specification, user stories, screen flows, data model and compliance rules.
-- **[Implementation Plan](docs/IMPLEMENTATION_PLAN.md)**: step-by-step build sequence, tech stack configuration and automated testing definitions.
+- **[Team Project Report](docs/TEAM_PROJECT.md)**: project overview, team responsibilities, contributions, collaboration process and delivery status.
+- **[Build Report](docs/BUILD.md)**: implemented architecture, feature scope, build/run instructions, deployment and verification evidence.
+- **[QA Test Plan](docs/TEST_PLAN.md)**: test cases, owners, status and the manual release checklist.
+- **[Implementation Plan](docs/IMPLEMENTATION_PLAN.md)**: phased build sequence, resolved architecture decisions and as-built status.
 
 ## 👥 Team & Roles
 
