@@ -117,6 +117,7 @@ export default function Home() {
   )
 }
 
+/** @param {{ id: string, aside?: any, children?: any }} props */
 function SectionHeading({ id, aside, children }) {
   return (
     <div className="mb-4 flex items-center justify-between gap-4 sm:mb-5">

@@ -61,11 +61,11 @@ export async function fetchStoreDetails(storeId) {
       name: s.name,
       address: s.address,
       openingHours: s.opening_hours,
-      suburbName: s.suburbs?.name ?? '',
+      suburbName: /** @type {any} */ (s.suburbs)?.name ?? '',
     },
     queue: q ? { level: q.level, reportCount: q.report_count, lastReportAt: q.last_report_at } : UNKNOWN_QUEUE,
     listings: listingsRes.data
-      .map((l) => ({
+      .map((/** @type {any} */ l) => ({
         listingId: l.id,
         productId: l.product_id,
         name: l.products?.product_name ?? '',

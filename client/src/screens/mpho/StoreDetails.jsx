@@ -34,7 +34,7 @@ export default function StoreDetails() {
 
   if (query.isPending) return <SkeletonRows count={4} label="Loading store" />
   if (query.isError) {
-    if (query.error?.code === STORE_NOT_FOUND) {
+    if (/** @type {any} */ (query.error)?.code === STORE_NOT_FOUND) {
       return (
         <div className="mx-auto flex w-full max-w-xl flex-col gap-4">
           <EmptyState icon={Store}>This store could not be found.</EmptyState>
