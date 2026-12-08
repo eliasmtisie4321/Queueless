@@ -93,7 +93,7 @@ export default function Savings() {
   if (authOn && !leaving.current) {
     const toLogin = { from: '/savings' }
     if (!auth.loading && !auth.isLoggedIn) return <Navigate to="/login" replace state={toLogin} />
-    if (savings.error?.status === 401) {
+    if (/** @type {any} */ (savings.error)?.status === 401) {
       return <Navigate to="/login" replace state={{ ...toLogin, message: messages.sessionExpired }} />
     }
   }
