@@ -42,7 +42,7 @@ export async function fetchListings(storeId) {
     .eq('store_id', storeId)
   if (error) throw new ApiError(messages.serverError, 500, error.code)
   return (data ?? [])
-    .map((row) => ({
+    .map((/** @type {any} */ row) => ({
       id: row.id,
       name: row.products?.product_name ?? '',
       size: row.products?.volumetric_size ?? '',

@@ -7,7 +7,7 @@ import { supabase } from './supabase.js'
 
 /** Thrown by sign-up, log-in, log-out and reset. `message` is ready to show; `code` is for logic. */
 export class AuthError extends Error {
-  /** @param {string} message @param {'INVALID_CREDENTIALS'|'EMAIL_NOT_CONFIRMED'|'WEAK_PASSWORD'|'SAME_PASSWORD'|'EMAIL_TAKEN'|'REAUTH_NEEDED'|'RATE_LIMITED'|'OFFLINE'|'NETWORK'|'NOT_CONFIGURED'|'UNKNOWN'} code */
+  /** @param {string} message @param {'INVALID_CREDENTIALS'|'EMAIL_NOT_CONFIRMED'|'WEAK_PASSWORD'|'SAME_PASSWORD'|'EMAIL_TAKEN'|'REAUTH_NEEDED'|'RATE_LIMITED'|'OFFLINE'|'NETWORK'|'NOT_CONFIGURED'|'INVALID_EMAIL'|'SAME_EMAIL'|'UNKNOWN'} code */
   constructor(message, code) {
     super(message)
     this.name = 'AuthError'
@@ -127,7 +127,9 @@ export function createAuthStore(client, { getOrigin = () => window.location.orig
      * Creates the account and sends the verification email. Resolves { needsVerification }.
      * The two checkboxes go to the database as user metadata; the profiles_trigger migration
      * creates the profile from them and rejects the sign-up if either one is not ticked.
-     * @param {{ displayName?: string, is16OrOlder: boolean, privacyConsent: boolean }} details
+     * @param {string} email
+     * @param {string} password
+     * @param {{ displayName?: string, is16OrOlder?: boolean, privacyConsent?: boolean }} [details]
      */
     async signUp(email, password, { displayName, is16OrOlder, privacyConsent } = {}) {
       guard()

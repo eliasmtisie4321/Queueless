@@ -43,8 +43,8 @@ export function priceDropEmail({ diffCents, storeName, appUrl }) {
  * @param {() => Promise<Array<{ basketId: string, email: string, lastTotalCents: number|null,
  *   cheapest: { storeName: string, totalCents: number } | null }>>} deps.getActiveBaskets
  *   `cheapest` is the cheapest COMPLETE store (BR3), or null when no store has every item.
- * @param {(basketId: string, totalCents: number) => Promise<void>} deps.saveLastTotal
- * @param {(email: { to: string, subject: string, text: string, html: string }) => Promise<unknown>} deps.sendEmail
+ * @param {(basketId: string, totalCents: number) => Promise<unknown>} deps.saveLastTotal
+ * @param {(email: { to: string, ref?: string, subject: string, text: string, html: string }) => Promise<unknown>} deps.sendEmail
  * @param {string} deps.appUrl  the live site, for the basket link
  * @returns {Promise<{ checked: number, emailed: number, failed: number }>}
  */
