@@ -1,12 +1,12 @@
 # Queueless — Implementation Plan
 
-**Version:** v2.0 (replaces the v1.0 MASTER build plan) · **Date:** 11 Nov 2026 · **Target:** M4 MVP built by 08 Jan 2027
+**Version:** v2.1 (as-built status and deployment correction) · **Date:** 08 Dec 2026 · **Target:** M4 MVP built by 08 Jan 2027
 **Built from:** PRD v1.0 (`docs/PRD.md`) + the Stitch designs (22 boards in `docs/designs/`) + the existing repo setup (`client/` + `server/` npm workspaces).
 **Stitch project:** https://stitch.withgoogle.com/projects/14854798444949179025
 
 > How to use this file: give it to your AI coding assistant together with `docs/PRD.md`. Build **one phase per session**. Do not start a phase until the previous phase's Definition of Done is all ticked. Open the Stitch screenshots listed for each phase (`docs/designs/<folder>/screen.png`) while building that phase.
 
-**What changed from v1.0:** fits the repo as it is now (React client + Express API in npm workspaces, instead of a single Vite app); uses the Stitch designs for every screen; adds the missing Store, Suburb and Basket tables; adds account screens A1–A4; resolves the report-limit conflict between US3 and BR2 in favour of BR2; and lists 16 decisions the team must confirm (§0).
+**What changed from v1.0:** fits the repo as it is now (React client + Express API in npm workspaces, instead of a single Vite app); corrects the hosting decision to match the deployed Vercel architecture; adds an as-built status snapshot; uses the Stitch designs for every screen; adds the missing Store, Suburb and Basket tables; adds account screens A1–A4; resolves the report-limit conflict between US3 and BR2 in favour of BR2; and lists 16 decisions the team must confirm (§0).
 
 ---
 
@@ -30,14 +30,32 @@ The PRD and the Stitch designs leave these open. This plan uses the **Proposed d
 | D12 | PRD says **Jest 29.7**. Vite projects normally use Vitest. | PRD §11.1 | Use **Jest 29.7** as the PRD says (with `babel-jest`), in both workspaces. |
 | D13 | Libraries the PRD doesn't name but the app needs. | — | Client: `react-router` v7 (routes), `@tanstack/react-query` v5 + persister (caching and offline), `lucide-react` (icons). Server: `resend` (email), `node-cron` (scheduled emails). Nothing else. |
 | D14 | PRD §11.1 says "Supabase JS client, no custom middleware", but the repo has an **Express API** (`server/`). | PRD §11.1, README | Keep both. The **client** reads data directly from Supabase (anon key + RLS). The **server** handles only what needs a secret or a schedule: account deletion, emails, scheduled jobs. Business rules that protect data (BR2, verification) live in the **database**, so they hold no matter which path writes. |
-| D15 | PRD says **Vercel**, but the Express server serves `client/dist` in production (one Node service). Hosting is still TODO in the README. | PRD §11.1, README | Host the API + built client as **one Node service** (e.g. Render or Railway) and the database on Supabase. Tech Lead to confirm. |
+| D15 | The application is deployed on Vercel, not as a single long-running Node service. | PRD §11.1, README, `vercel.json`, `api/index.js` | Deploy the Vite client as static output (`client/dist`) and expose Express through the Vercel serverless entry point at `api/index.js`; keep Supabase as the hosted database and auth provider. |
 | D16 | PRD says **PostgreSQL 16**; `supabase/config.toml` uses **17**. | PRD §11.1 | Use 17 (the Supabase default). Update the PRD. |
 
 ---
 
 ## 1. Summary and scope
 
-**Product:** A mobile-first web app for South African shoppers: compare prices across nearby stores, build a basket to find the cheapest store, and report checkout queues.
+**Product:** A mobile-first web app for South African shoppers: compare prices across nearby stores, build a basket to find the cheapest complete shop, and report checkout queues.
+
+### 1.1 As-built implementation status (8 Dec 2026)
+
+This status snapshot records what is present in the repository; the phase definitions below remain the acceptance criteria and are not a substitute for live QA evidence.
+
+| Workstream | Implemented evidence | Status / remaining evidence |
+|---|---|---|
+| Foundation and hosting | React/Vite client, Express API, Supabase project, Vercel deployment and `/api/health` route (#15, #37) | Implemented; re-check production health endpoint and deep-link refresh during final QA |
+| Accounts | Supabase Auth helpers, profile trigger, A1–A4, reset-password and privacy screens (#41, #44, #54) | Implemented; confirm real email verification and password-reset flows on production |
+| F1 Search and store details | Search Results, `search_products()`, Store Details and queue view (#34, #45) | Implemented; complete live search and Realtime checks |
+| F2 Basket | Basket totals, missing-item handling, account sync and guest merge (#23, #49) | Implemented; complete live end-to-end and offline checks |
+| F3 Reports | S5 Report Submission, validation, report throttling and verification tests (#35, #18) | Implemented in code; complete verified-user production submission and confirm DB triggers on the hosted project |
+| F4 Suburb preference | Home selector, suburbs directory and saved preference API (#27, #58) | Implemented; complete production preference persistence check |
+| F5 Savings and email | Savings dashboard/API, notifications, account deletion and scheduled price-drop email (#28–#33, #47–#50, #56) | Implemented; verify the scheduled email path with production configuration |
+| Quality gates | Test plan in PR #61; real lint/typecheck/test/build workflow proposed in PR #38 | Documentation prepared; CI workflow still needs teammate review and merge |
+
+**Deployment topology (D15):** Vercel serves the static Vite build and routes `/api/*` to the Express serverless function. Supabase provides PostgreSQL, Auth and Row Level Security. Do not follow the older single-Node-service wording in the original Phase 8 checklist; the Vercel topology is the implemented deployment.
+
 
 **Must (MVP):** F1 Product Search & Price Compare · F2 Cross-Store Basket Aggregator · F3 Crowd-sourced Queue Level Reporter · Accounts (PRD §5).
 **Should:** F4 Suburb Filter Settings · F5 Savings Log Dashboard.
@@ -64,7 +82,7 @@ The PRD and the Stitch designs leave these open. This plan uses the **Proposed d
 | Database | Supabase: Postgres 17, Auth, Realtime, Storage, pg_cron |
 | Email | Resend (Supabase Auth custom SMTP for sign-up/reset emails; `resend` SDK in `server/` for notifications) |
 | Tests | Jest 29.7 + babel-jest (+ @testing-library/react in `client/`) |
-| Hosting | One Node service for API + built client; Supabase for the database (D15) |
+| Hosting | Vercel static client + Express serverless function; Supabase for database and Auth (D15) |
 | Package manager | npm 10, npm workspaces |
 | CI | GitHub Actions (`.github/workflows/ci.yml`) |
 
@@ -663,7 +681,7 @@ Every phase ends with an app that runs (`npm run dev` starts client and API) and
 - [ ] Lighthouse mobile: performance ≥ 80, accessibility ≥ 95; every screen shows content or a skeleton in < 2 s on "Fast 3G"
 - [ ] Manual pass at 360 / 768 / 1200px in Chrome, Safari and Edge
 - [ ] Contrast check on every badge (D5)
-- [ ] Deployed as one Node service (D15): `npm run build`, then `npm start` with `NODE_ENV=production` (Express already serves `client/dist` and falls back to `index.html` for SPA routes); migrations pushed with `npm run db:push`
+- [ ] Vercel deployment verified (D15): static client build is served from `client/dist`; `/api/*` reaches `api/index.js` → `server/src/app.js`; SPA deep links refresh without 404; `/api/health` responds successfully; production Supabase variables are configured; migrations are applied with `npm run db:push`
 - [ ] README filled in: live link, test logins, tests, deployment, features table
 - [ ] All test-checklist items below ticked
 

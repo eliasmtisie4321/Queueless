@@ -27,13 +27,15 @@ We use the Product Requirements Document (PRD) as our single source of truth for
 
 ## 👥 Team & Roles
 
-| Name    | GitHub                                                       | Role(s)                        | Main features built |
-| ------- | ------------------------------------------------------------ | ------------------------------ | ------ |
-| Mpho    | [@mpho09](https://github.com/mpho09)                         | Tech Lead, Backend Dev         | Database schema, RLS, seed and RLS tests (#25); Search Results S2 + `search_products()` (#34); live-site sample-data guard (#42); Store Details S3 + BR4 queue view (#45); profile created on sign-up (#44) |
-| Joy     | [@jjmolomo17-tech](https://github.com/jjmolomo17-tech)       | Product Owner, Frontend Dev    | Suburb selector on Home (#27) |
-| Refilwe | [@Ref-DevSa](https://github.com/Ref-DevSa)                   | Frontend Dev, Designer         | Frontend foundation + Home S1 (#22); Basket S4 + BR3 totals (#23); Savings S6, savings API, price-drop rule + email helper (#28–#33); S6 log-in guard (#48); Delete account + daily purge (#47) |
-| Elias   | [@eliasmtisie4321](https://github.com/eliasmtisie4321)       | QA, DevOps                     | Report Submission S5 + Stores list + report rules (#35); Vercel deployment (#37) |
-| Kabelo  | [@kabelomathapo6-lab](https://github.com/kabelomathapo6-lab) | Designer, Frontend Dev         | "Midnight Lagoon" dark design (#36); auth helpers `requireUser`, `useAuth`, `authStore` (#41) |
+| Member | Role | Main contributions and evidence |
+|---|---|---|
+| Mpho — [@mpho09](https://github.com/mpho09) | Tech Lead, Backend Developer | Supabase schema, seed data and RLS (#25); product search and `search_products()` (#34); live-data guard (#42); Store Details and queue view (#45); profile creation on sign-up (#44). |
+| Joy — [@jjmolomo17-tech](https://github.com/jjmolomo17-tech) | Product Owner, Frontend & Backend Developer | Suburb selector (#27); suburbs directory and saved suburb preference API (#58); product direction and acceptance criteria. |
+| Refilwe — [@Ref-DevSa](https://github.com/Ref-DevSa) | Frontend Developer, Designer | Frontend foundation and Home (#22); Basket and totals (#23); Savings dashboard and API (#28–#33); account deletion (#47); login guard (#48); account basket sync (#49); verified-report notification (#50); price-drop schedule (#56). |
+| Elias — [@eliasmtisie4321](https://github.com/eliasmtisie4321) | QA Lead, DevOps, Frontend Developer | Report Submission S5, Stores list and report validation (#35); Vercel deployment (#37); CI pipeline and quality gates (PR #38); test plan and final QA documentation (PR #61). |
+| Kabelo — [@kabelomathapo6-lab](https://github.com/kabelomathapo6-lab) | Designer, Frontend Developer | Midnight Lagoon design refresh (#36); authentication helpers and state management (#41); account screens A1–A4, reset-password and privacy flows (#54). |
+
+Team contributions are linked to merged pull requests and issues wherever possible. The QA and CI documentation is being finalised through the open review requests linked above.
 
 ## ✨ Features
 
@@ -43,7 +45,7 @@ Status key: ✅ done · 🚧 in progress · ⏸️ cut / deferred
 
 | Feature | Status | Owner |
 | ------- | ------ | ----- |
-| Accounts: log in, sign up, reset, verify (A1–A4, #14) | 🚧 Auth core merged (`authStore`, `useAuth`, `requireUser`, #41); profile created on sign-up (#44); the A1–A4 screens are still placeholders | Kabelo, Mpho |
+| Accounts: log in, sign up, reset, verify (A1–A4, #14) | ✅ Auth helpers (#41), profile trigger (#44), and A1–A4, reset-password and privacy screens (#54) | Kabelo, Mpho |
 | F1 Product search & price compare (S2, #11) | ✅ | Mpho |
 | F1 Store Details with queue status (S3, #12) | ✅ Store Details + BR4 queue view (#45) | Mpho |
 | F2 Cross-store basket (S4, #16) | ✅ Guest basket in localStorage | Refilwe |
@@ -56,7 +58,7 @@ Status key: ✅ done · 🚧 in progress · ⏸️ cut / deferred
 | ------- | ------ | ----- |
 | F4 Suburb filter (#19) | ✅ Selector on Home and Search | Joy |
 | F5 Savings dashboard + savings API (S6, #20) | ✅ Screen and `/api/me/savings`, logged-in only (#48); Delete account with a daily purge job (#47) | Refilwe |
-| Price-drop email (#20) | 🚧 Rule and email helper built and tested; not scheduled yet | Refilwe |
+| Price-drop email (#20) | ✅ Rule, email helper and daily Vercel Cron schedule (#30, #56) | Refilwe |
 | Per-account lockout (D11) | ⏸️ Cut; Supabase Auth's built-in rate limiting is used | — |
 | Admin / Retailer dashboards (Feature 7) | ⏸️ Deferred (D10) | — |
 
@@ -179,21 +181,23 @@ Test accounts are created on the hosted Supabase project once sign-up is live (#
 
 ## 🧪 Tests
 
-Jest 29 for the client, Node's built-in test runner (`node:test`) for the server, and pgTAP SQL tests for the database.
+Run these from the repository root:
 
 ```bash
-npm test          # all client and server tests (220+ tests)
-npm run db:test   # 108 pgTAP database tests in supabase/tests/
+npm test          # client Jest tests and server node:test suites
+npm run build     # production Vite build
+npm run db:test   # pgTAP database tests; requires the configured Supabase project
 ```
 
-| Area | What's covered |
-| ---- | -------------- |
-| Client screens | Home, Search Results, Store Details, Basket, Savings (incl. log-in guard and session expiry), Report Submission, Stores list, Suburb selector |
-| Client logic | BR3 basket totals, basket store, price age, distance, validation, formatting, `data.js` live/dev sample-data rules, search API, auth store and `useAuth` |
-| Server | `GET /api/me/savings`, `POST /api/account/delete`, `requireUser` middleware and 401s from the real app, price-drop rule, Resend email helper |
-| Database (`supabase/tests/`) | RLS rules, report rules (throttling, verification), savings events, `search_products()`, BR4 queue view, profile created on sign-up, account deletion and the daily purge job |
+| Area | Coverage |
+|---|---|
+| Client | Home, search, Store Details, basket, report submission, savings, account flows, suburb selection, basket sync, notifications and validation |
+| Server | Authentication middleware, savings, account deletion, suburb preferences, price-drop job and email helper |
+| Database | Row Level Security, report throttling and verification, queue status, search, savings, profile creation and account deletion |
 
-CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs on every pull request and push to `main`. It checks for leftover merge conflict markers and invalid JSON files.
+The detailed test matrix, ownership, status and manual launch checklist are in [docs/TEST_PLAN.md](docs/TEST_PLAN.md).
+
+**CI status:** the current `main` workflow still runs the merge-conflict and JSON checks. The full lint, typecheck, test and build pipeline is proposed in [PR #38](https://github.com/mpho09/Queueless/pull/38) and must be reviewed and merged before it is described as enforced on `main`.
 
 ## 🚀 Deployment
 
@@ -223,18 +227,17 @@ Design: "Midnight Lagoon" (see [docs/DESIGN_REFRESH.md](docs/DESIGN_REFRESH.md))
 
 ## 🐞 Known Issues & What's Next
 
-### Known issues
+### Known issues and release checks
 
-- The log-in helpers are merged (#41), but the A1–A4 screens (Log in, Sign up, Forgot password, Verify email) are still placeholders, so nobody can log in on the live site yet and Reports and Savings can't be used there. When Sign up is built it must send the two required checkboxes, or the sign-up is rejected (#44).
-- The basket is saved in the browser (localStorage) only, not to the account.
-- The price-drop email job is built and tested but not scheduled.
-- CI on `main` only checks for merge conflict markers and valid JSON; real CI (lint, typecheck, test, build) is in PR #38.
+- The full CI upgrade (lint, typecheck, client/server tests and build) is still awaiting review and merge in [PR #38](https://github.com/mpho09/Queueless/pull/38). Until it lands, `main` does not enforce those checks.
+- The manual launch checklist in [docs/TEST_PLAN.md](docs/TEST_PLAN.md) still needs evidence from a live run: verified-user report submission, email verification/reset, offline behaviour, Lighthouse scores, responsive checks across browsers and badge contrast.
+- Admin and Retailer management dashboards (Feature 7) remain deferred from the MVP scope.
 
-### What we'd build next
+### Next steps
 
-- 3D experience with Three.js (planned for a later stage)
-- Save baskets to the account and schedule the price-drop emails
-- Admin and Retailer dashboards (Feature 7)
+- Complete the manual QA checklist and attach screenshots/results.
+- Merge the CI upgrade after teammate review and a green check.
+- Consider Admin/Retailer dashboards and the Three.js experience as post-MVP work.
 
 ## 🤝 How We Work
 
