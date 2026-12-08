@@ -24,6 +24,8 @@ We use the Product Requirements Document (PRD) as our single source of truth for
 
 - **[Product Requirements Document (PRD)](docs/PRD.md)**: core specification, user stories, screen flows, data model and compliance rules.
 - **[Implementation Plan](docs/IMPLEMENTATION_PLAN.md)**: step-by-step build sequence, tech stack configuration and automated testing definitions.
+- **[Test Plan](docs/TEST_PLAN.md)**: every test, its owner and status, and the manual launch checklist.
+- **Build & implementation plans per member:** [Elias](docs/plans/ELIAS_BUILD_AND_IMPLEMENTATION_PLAN.md).
 
 ## 👥 Team & Roles
 
@@ -179,21 +181,26 @@ Test accounts are created on the hosted Supabase project once sign-up is live (#
 
 ## 🧪 Tests
 
-Jest 29 for the client, Node's built-in test runner (`node:test`) for the server, and pgTAP SQL tests for the database.
+Jest 29 + Testing Library for the client, Node's built-in test runner (`node:test`) for the server, and pgTAP SQL tests for the database. Run from the repo root (Node 20.19+; CI uses Node 22):
 
 ```bash
-npm test          # all client and server tests (330+: 285 client, 52 server)
-npm run db:test   # 108 pgTAP database tests in supabase/tests/
+npm run lint        # ESLint: client, server and api/
+npm run typecheck   # TypeScript checks the JavaScript (tsc --noEmit)
+npm test            # client tests (Jest) then server tests (node --test): 294 client + 67 server
+npm run build       # Vite build of the client
+npm run db:test     # 128 pgTAP database tests in supabase/tests/ (hosted Supabase, Tech Lead only)
 ```
 
 | Area | What's covered |
 | ---- | -------------- |
-| Client screens | Home, Search Results, Store Details, Basket, Savings (incl. log-in guard and session expiry), Report Submission, Stores list, Suburb selector |
-| Client logic | BR3 basket totals, basket store, basket sync to the account (merge, pending edits, retries), notifications, price age, distance, validation, formatting, `data.js` live/dev sample-data rules, search API, auth store and `useAuth` |
-| Server | `GET /api/me/savings`, `POST /api/account/delete`, `requireUser` middleware and 401s from the real app, price-drop rule, Resend email helper |
-| Database (`supabase/tests/`) | RLS rules, report rules (throttling, verification), savings events, `search_products()`, BR4 queue view, profile created on sign-up, account deletion and the daily purge job |
+| Client screens | Home, Search Results, Store Details, Basket, Savings (incl. log-in guard and session expiry), Report Submission, Stores list, Suburb selector, account screens A1–A4 |
+| Client logic | BR3 basket totals, BR1 price age, BR4 queue decay, basket store and sync to the account, notifications, distance, price and password validation, formatting, `data.js` live/dev sample-data rules, search and store APIs, auth store and `useAuth` |
+| Server | `GET /api/health`, `GET /api/suburbs`, `PATCH /api/me/suburb`, `GET /api/me/savings`, account routes, `requireUser` and 401s, price-drop job, Resend email helper |
+| Database (`supabase/tests/`) | RLS rules, report rules (BR2 throttling, D4 verification and points), savings events, `search_products()`, BR4 queue view, profile created on sign-up, profile email sync, account deletion and the daily purge, price-drop watch |
 
-CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs on every pull request and push to `main`. It checks for leftover merge conflict markers and invalid JSON files.
+The full list of §13 tests, with owners, status and the manual launch checklist, is in **[docs/TEST_PLAN.md](docs/TEST_PLAN.md)**.
+
+CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs on every pull request and push to `main` as one job named `check`: merge-conflict markers, JSON validity, install, **lint, typecheck, test and build**. A red `check` blocks the merge. Database tests run separately with `npm run db:test` (not in CI yet).
 
 ## 🚀 Deployment
 
@@ -227,7 +234,7 @@ Design: "Midnight Lagoon" (see [docs/DESIGN_REFRESH.md](docs/DESIGN_REFRESH.md))
 
 - The log-in helpers are merged (#41), but the A1–A4 screens (Log in, Sign up, Forgot password, Verify email) are still placeholders, so nobody can log in on the live site yet and Reports and Savings can't be used there. When Sign up is built it must send the two required checkboxes, or the sign-up is rejected (#44).
 - The price-drop email job is built and tested but not scheduled.
-- CI on `main` only checks for merge conflict markers and valid JSON; real CI (lint, typecheck, test, build) is in PR #38.
+- Database (pgTAP) tests are not part of CI yet; they run against the hosted project with `npm run db:test`.
 
 ### What we'd build next
 
