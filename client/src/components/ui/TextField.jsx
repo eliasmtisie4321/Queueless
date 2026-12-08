@@ -6,6 +6,7 @@ import { CircleAlert } from 'lucide-react'
  * is kept, PRD §12.2); `hint` is quiet help text shown while there is no error.
  * `invalid` gives the red border without a message (when a banner above already explains it).
  * `trailing` puts a control (e.g. the password eye) inside the field on the right.
+ * @param {{ label: any, error?: any, invalid?: boolean, hint?: any, trailing?: any, className?: string, inputClassName?: string, [key: string]: any }} props
  */
 export default function TextField({ label, error, invalid, hint, trailing, className = '', inputClassName = '', ...props }) {
   const id = useId()

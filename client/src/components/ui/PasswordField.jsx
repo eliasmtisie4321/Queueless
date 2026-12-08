@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 import TextField from './TextField.jsx'
 
-/** Password input with a show/hide eye (44×44px). Pass autoComplete="current-password" or "new-password". */
+/** Password input with a show/hide eye (44×44px). Pass autoComplete="current-password" or "new-password".
+ * @param {{ label?: string, [key: string]: any }} props
+ */
 export default function PasswordField({ label = 'Password', ...props }) {
   const [shown, setShown] = useState(false)
   const Icon = shown ? EyeOff : Eye

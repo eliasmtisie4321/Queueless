@@ -10,7 +10,10 @@ const variants = {
   danger: 'bg-red text-on-red hover:brightness-110',
 }
 
-/** Capsule button (full-round, 48px min height). Pass `to` to render a link. */
+/**
+ * Capsule button (full-round, 48px min height). Pass `to` to render a link.
+ * @param {{ variant?: string, to?: any, className?: string, type?: 'button' | 'submit' | 'reset', [key: string]: any }} props
+ */
 export default function Button({ variant = 'primary', to, className = '', type = 'button', ...props }) {
   const classes = `${base} ${variants[variant]} ${className}`
   if (to) return <Link to={to} className={classes} {...props} />

@@ -27,7 +27,7 @@ export function useNotifications() {
 
   const markRead = useCallback(
     async (ids) => {
-      queryClient.setQueryData(['notifications', userId], (list = []) => list.filter((n) => !ids.includes(n.id)))
+      queryClient.setQueryData(['notifications', userId], (/** @type {any[]} */ list = []) => list.filter((n) => !ids.includes(n.id)))
       await markNotificationsRead(ids)
     },
     [queryClient, userId],
