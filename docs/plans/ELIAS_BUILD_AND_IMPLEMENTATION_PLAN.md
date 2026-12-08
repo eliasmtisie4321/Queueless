@@ -115,7 +115,7 @@ GitHub PR ─▶ Actions "check": lint → typecheck → test → build ─▶ m
 
 | Piece | Implementation |
 |---|---|
-| Workflow | `.github/workflows/ci.yml`, one job named **`check`** (required by the "Protect main" ruleset): conflict markers → JSON validity → Node 22 + npm cache → install → lint → typecheck → test → build. Install uses `npm install` until the lock file is regenerated, then goes back to `npm ci` |
+| Workflow | `.github/workflows/ci.yml`, one job named **`check`** (required by the "Protect main" ruleset): conflict markers → JSON validity → Node 22 + npm cache → install → lint → typecheck → test → build. Install uses `npm ci` from the committed `package-lock.json`, so every run gets the same versions |
 | Lint | `eslint.config.mjs` (flat config): `@eslint/js` recommended + `react-hooks` + `react-refresh` for the client; Node globals for `server/` and `api/`; Jest globals for tests |
 | Typecheck | `tsconfig.json` with `allowJs` + `checkJs`, `strict: false`. **Includes all of `client/src`, `server/src` and `api/`**, so new files are checked automatically (fixes the review on #38). Errors found were fixed with JSDoc types only, no behaviour change |
 | Tests | Root `npm test` runs client Jest, then server `node --test` (works on Node 20 and 22, as the review asked) |
@@ -142,7 +142,7 @@ Full mapping is in [`docs/TEST_PLAN.md`](../TEST_PLAN.md). For my own features:
 - [x] Typecheck covers every client source file (review on #38)
 - [x] `docs/TEST_PLAN.md` lists every §13 test with its file, owner issue and status
 - [x] README Tests section and Known issues updated
-- [ ] Regenerate and commit `package-lock.json` (`npm install`), then switch CI back to `npm ci`
+- [x] Regenerate and commit `package-lock.json`, and switch CI back to `npm ci` (f8aa0b4)
 - [ ] Update D15 in the team plan to say Vercel (#15)
 - [ ] Teammate reviews and merges the PR; CI is green on GitHub
 - [ ] Screenshot of a throwaway PR with a red `check` and disabled merge button added to the PR

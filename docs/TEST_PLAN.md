@@ -69,5 +69,4 @@ These are known gaps, not hidden failures.
 
 - **Lint warnings (8).** Three newer React rules are *warnings* so existing code passes: `react-hooks/purity` (`Date.now()` during render in `Basket.jsx`, `Home.jsx`), `react-hooks/set-state-in-effect` (`SearchResults.jsx`, `Savings.jsx`) and `react-hooks/refs` (`Savings.jsx`). Each owner can fix their file, then the rule goes back to *error* in `eslint.config.mjs`. There are also two fast-refresh warnings (`QueueBadge.jsx`, `AuthLayout.jsx`).
 - **Typecheck is lenient.** It covers every source file, but `strict` is off and some JSDoc types use `any`. Test files (`__tests__/`, `server/tests/`) are not type-checked because their mocks aren't typed; they are still run by `npm test`.
-- **Lock file not yet regenerated.** CI installs with `npm install` until `package-lock.json` is updated with the new lint/typecheck packages; then it goes back to `npm ci` for reproducible installs.
 - **Database tests are not in CI.** They need Docker (`supabase start`) or the hosted project's keys. Adding a second CI job with `supabase start` + `supabase test db` is a follow-up with Mpho.
