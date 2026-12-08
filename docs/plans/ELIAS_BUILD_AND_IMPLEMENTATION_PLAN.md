@@ -145,5 +145,5 @@ Full mapping is in [`docs/TEST_PLAN.md`](../TEST_PLAN.md). For my own features:
 - [x] Regenerate and commit `package-lock.json`, and switch CI back to `npm ci` (f8aa0b4)
 - [ ] Update D15 in the team plan to say Vercel (#15)
 - [ ] Teammate reviews and merges the PR; CI is green on GitHub
-- [ ] Screenshot of a throwaway PR with a red `check` and disabled merge button added to the PR
+- [x] Screenshot of a throwaway PR with a red `check` and disabled merge button added to the PR (#63)
 - [ ] Manual launch checklist run on the live link, results filled in
