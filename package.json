@@ -12,7 +12,9 @@
     "dev:server": "npm run dev -w server",
     "build": "npm run build -w client",
     "start": "npm run start -w server",
-    "test": "npm test -w client -w server",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "npm test -w client && npm test -w server",
     "db:link": "supabase link",
     "db:migration": "supabase migration new",
     "db:check": "supabase db push --remote --dry-run",
@@ -22,8 +24,18 @@
     "db:reset:hosted": "supabase db reset --remote"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/jest": "^29.5.14",
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "concurrently": "^10.0.7",
-    "supabase": "^3.1.0"
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
+    "supabase": "^3.1.0",
+    "typescript": "^5.9.3"
   },
   "engines": {
     "node": ">=20.19"

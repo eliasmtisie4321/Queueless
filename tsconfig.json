@@ -1,0 +1,38 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": false,
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "types": [
+      "node",
+      "react",
+      "react-dom",
+      "jest",
+      "vite/client"
+    ],
+    "skipLibCheck": true,
+    "resolveJsonModule": true
+  },
+  "include": [
+    "client/src",
+    "server/src",
+    "api"
+  ],
+  "exclude": [
+    "**/node_modules",
+    "**/dist",
+    "**/__tests__/**",
+    "client/src/__mocks__",
+    "client/src/setupTests.js"
+  ]
+}
